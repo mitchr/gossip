@@ -15,25 +15,23 @@ from irctest.basecontrollers import (
 )
 from irctest.cases import BaseServerTestCase
 
-
 BASE_CONFIG = {
-  "network": "cafeteria",
-  "name": "My.Little.Server",
-  "port": ":6667",
-  "tls": {
-    "enabled": False,
-    "port": ":6697",
-    "pubkey": "",
-    "privkey": "",
-    "sts": {
-      "enabled": False
-    }
-  },
-  "motd": "",
-  "ops": {
-    "operuser": "JDJhJDEwJEQ0TldiOTJUVVR5MW1nQmtOZjNweXVkSTBHUjE4Y05jNlZYN1hpWDRndDcvUGFidjczZzhD" #operpassword
-  }
+    "network": "cafeteria",
+    "name": "My.Little.Server",
+    "port": ":6667",
+    "tls": {
+        "enabled": False,
+        "port": ":6697",
+        "pubkey": "",
+        "privkey": "",
+        "sts": {"enabled": False},
+    },
+    "motd": "",
+    "ops": {
+        "operuser": "JDJhJDEwJEQ0TldiOTJUVVR5MW1nQmtOZjNweXVkSTBHUjE4Y05jNlZYN1hpWDRndDcvUGFidjczZzhD"  # operpassword
+    },
 }
+
 
 def hash_password(password: Union[str, bytes]) -> str:
     if isinstance(password, str):
@@ -67,16 +65,15 @@ class GossipController(BaseServerController, DirectoryBasedController):
         password: Optional[str],
         ssl: bool,
         run_services: bool,
-        valid_metadata_keys: Optional[Set[str]] = None,
-        invalid_metadata_keys: Optional[Set[str]] = None,
-        restricted_metadata_keys: Optional[Set[str]] = None,
         faketime: Optional[str],
         config: Optional[Any] = None,
+        websocket_hostname: Optional[str] = None,
+        websocket_port: Optional[int] = None,
     ) -> None:
-        if valid_metadata_keys or invalid_metadata_keys:
-            raise NotImplementedByController(
-                "Defining valid and invalid METADATA keys."
-            )
+        # if valid_metadata_keys or invalid_metadata_keys:
+        #     raise NotImplementedByController(
+        #         "Defining valid and invalid METADATA keys."
+        #     )
 
         self.create_config()
         if config is None:
@@ -85,7 +82,7 @@ class GossipController(BaseServerController, DirectoryBasedController):
         assert self.directory
 
         self.port = port
-        config["port"]=":%s" % port
+        config["port"] = ":%s" % port
         bind_address = "127.0.0.1:%s" % (port,)
         listener_conf = None  # plaintext
         if ssl:
@@ -103,7 +100,9 @@ class GossipController(BaseServerController, DirectoryBasedController):
 
         if password is not None:
             # password
-            config["password"] = "JDJhJDEyJFVTVFMvb01IRWMvUGx5M29BZ00wYWVHREMuSjlWSUx2TkVWOEV2akVyVEw3enRmc1JRbjgu"
+            config["password"] = (
+                "JDJhJDEyJFVTVFMvb01IRWMvUGx5M29BZ00wYWVHREMuSjlWSUx2TkVWOEV2akVyVEw3enRmc1JRbjgu"
+            )
 
         self._config_path = self.directory / "config.json"
         self._config = config
@@ -115,9 +114,14 @@ class GossipController(BaseServerController, DirectoryBasedController):
         else:
             faketime_cmd = []
 
-        self.proc = subprocess.Popen(
-            [*faketime_cmd, "gossip", "-conf", self._config_path]
-        )
+        self._start()
+
+    def _start(self) -> None:
+        args = ["gossip", "-conf", self._config_path]
+
+        if not self.debug_mode:
+            args.append("-d")
+        self.proc = self.execute(args)
 
     def wait_for_services(self) -> None:
         pass
