@@ -76,7 +76,7 @@ func (c *Channel) GetMember(m string) (*Member, bool) {
 	return mem, ok
 }
 func (c *Channel) SetMember(v *Member) {
-	c.Members.Put(v.Nick, v)
+	c.Members.Put(strings.ToLower(v.Nick), v)
 }
 
 func (c *Channel) DeleteMember(m string) {
