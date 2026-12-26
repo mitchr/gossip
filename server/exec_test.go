@@ -864,7 +864,7 @@ func TestMODEChannel(t *testing.T) {
 	t.Run("TestChannelModeMissingParam", func(t *testing.T) {
 		c1.Write([]byte("MODE #local +l\r\n"))
 		resp, _ := r1.ReadBytes('\n')
-		assertResponse(resp, fmt.Sprintf(":%s 461 alice :+l :Not enough parameters\r\n", s.Name), t)
+		assertResponse(resp, fmt.Sprintf(`:%s 696 alice #local l "" :+l`+"\r\n", s.Name), t)
 	})
 
 	// should silently ignore extra parameters

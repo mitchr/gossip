@@ -238,6 +238,7 @@ var (
 	ErrNotInChan      = errors.New("")
 	ErrUnknownMode    = errors.New("")
 	ErrInvalidKey     = errors.New("")
+	ErrInvalidLimit   = errors.New("")
 )
 
 // ApplyMode applies the given mode to the channel. It does not
@@ -250,6 +251,13 @@ func (c *Channel) ApplyMode(m mode.Mode) error {
 		if m.ModeChar == 'k' && m.Type == mode.Add {
 			if !keyIsValid(m.Param) {
 				return fmt.Errorf("%w+k", ErrInvalidKey)
+			}
+		}
+
+		// special branch for limit validation
+		if m.ModeChar == 'l' && m.Type == mode.Add {
+			if _, err := strconv.Atoi(m.Param); err != nil {
+				return fmt.Errorf("%w+l", ErrInvalidLimit)
 			}
 		}
 

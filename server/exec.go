@@ -925,6 +925,8 @@ func MODE(s *Server, c *client.Client, m *msg.Message) msg.Msg {
 					return prepMessage(ERR_USERNOTINCHANNEL, s.Name, c.Id(), err, ch)
 				} else if errors.Is(err, channel.ErrInvalidKey) {
 					return prepMessage(ERR_INVALIDKEY, s.Name, c.Id(), ch)
+				} else if errors.Is(err, channel.ErrInvalidLimit) {
+					return prepMessage(ERR_INVALIDMODEPARAM, s.Name, c.Id(), ch, string(m.ModeChar), `"`+m.Param+`"`, err)
 				} else {
 					appliedModes = append(appliedModes, m)
 				}
